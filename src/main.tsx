@@ -1,3 +1,6 @@
+import '@fontsource-variable/archivo/standard.css';
+import '@fontsource/anton/400.css';
+import './styles.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
