@@ -1,0 +1,229 @@
+.stage {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  margin: 0 16px;
+  overflow: hidden;
+}
+
+.feed {
+  --page: #ffffff;
+  --text: #0f0f0f;
+  --text-soft: #606060;
+  --well: #f0f0f0;
+  display: grid;
+  grid-template-rows: 52px minmax(0, 1fr);
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--page);
+  color: var(--text);
+  font-family: Roboto, 'Segoe UI', Arial, sans-serif;
+}
+
+.feed[data-theme='dark'] {
+  --page: #0f0f0f;
+  --text: #f1f1f1;
+  --text-soft: #aaaaaa;
+  --well: #262626;
+}
+
+.feed[data-device='mobile'] {
+  border-radius: 28px;
+  box-shadow: 0 0 0 7px #111213, 0 0 0 8px #54585c;
+  max-height: calc(100% - 16px);
+}
+
+.feed-chrome {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 20px;
+}
+
+.feed-search {
+  flex: 1;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: var(--well);
+  color: var(--text-soft);
+}
+
+.feed-chrome img {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+}
+
+.feed-scroll {
+  position: relative;
+  overflow: auto;
+  scrollbar-width: none;
+}
+
+.feed-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.feed-scroll:focus-visible {
+  outline-offset: -2px;
+}
+
+.feed-content {
+  position: relative;
+}
+
+.shelf-title {
+  position: absolute;
+  left: 0;
+  width: 100%;
+}
+
+.shelf-title span {
+  position: sticky;
+  left: 20px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 32px;
+}
+
+.card {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.card-image {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--well);
+}
+
+.feed[data-device='mobile'] .card[data-surface='home'] .card-image,
+.card[data-surface='vertical'] .card-image {
+  border-radius: 0;
+}
+
+.card-image > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.card-time {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgb(0 0 0 / 0.8);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.card-plays {
+  position: absolute;
+  left: 8px;
+  bottom: 7px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  text-shadow: 0 0 4px rgb(0 0 0 / 0.8);
+}
+
+.card-plays svg {
+  width: 10px;
+}
+
+.card-meta {
+  display: flex;
+  gap: 12px;
+  padding-top: 10px;
+}
+
+.feed[data-device='mobile'] .card[data-surface='home'] .card-meta {
+  padding-inline: 12px;
+}
+
+.card-avatar {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+
+.card-meta h3 {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.card[data-surface='row'] h3 {
+  font-size: 13px;
+  line-height: 17px;
+}
+
+.card-meta p {
+  overflow: hidden;
+  color: var(--text-soft);
+  font-size: 13px;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-meta > div {
+  min-width: 0;
+}
+
+.card[data-marked] .card-image {
+  overflow: visible;
+}
+
+.card[data-marked] .card-image > img {
+  border-radius: inherit;
+}
+
+/* Crop marks around the tested card. */
+.card[data-marked] .card-image::after {
+  content: '';
+  position: absolute;
+  inset: -7px;
+  z-index: 2;
+  --m: linear-gradient(var(--tape), var(--tape));
+  background:
+    var(--m) 0 0 / 26px 4px,
+    var(--m) 0 0 / 4px 26px,
+    var(--m) 100% 0 / 26px 4px,
+    var(--m) 100% 0 / 4px 26px,
+    var(--m) 0 100% / 26px 4px,
+    var(--m) 0 100% / 4px 26px,
+    var(--m) 100% 100% / 26px 4px,
+    var(--m) 100% 100% / 4px 26px;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+.card[data-marked] {
+  z-index: 1;
+}
+
+.feed[data-theme='light'] .card[data-marked] .card-image::after {
+  --m: linear-gradient(#e0a800, #e0a800);
+}
+
+.feed[data-device='mobile'] .card[data-surface='home'][data-marked] .card-image::after,
+.feed[data-device='mobile'] .card[data-surface='vertical'][data-marked] .card-image::after {
+  inset: 0;
+}

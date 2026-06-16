@@ -1,16 +1,18 @@
 import { useEffect, useState } from 'react';
 import { Segmented } from './components/ui';
-import { firstSample, loadHeadlineFonts, sampleArtwork } from './lib/artwork';
+import { cardFromSample, type TestCard } from './feed/card';
+import { FeedMode } from './feed/FeedMode';
+import { firstSample, loadHeadlineFonts } from './lib/artwork';
 
 type Mode = 'feed' | 'remix';
 
 export function App() {
-  const [ready, setReady] = useState(false);
+  const [card, setCard] = useState<TestCard | null>(null);
   const [mode, setMode] = useState<Mode>('feed');
 
   useEffect(() => {
     // Paint with a fallback font rather than not at all if the web font fails.
-    loadHeadlineFonts().finally(() => setReady(true));
+    loadHeadlineFonts().finally(() => setCard(cardFromSample(firstSample)));
   }, []);
 
   return (
@@ -28,7 +30,7 @@ export function App() {
         />
         <p className="tagline">Everything stays in this browser tab.</p>
       </header>
-      {ready && <img src={sampleArtwork(firstSample).wide.url} alt={firstSample.title} />}
+      {card && mode === 'feed' && <FeedMode card={card} />}
     </div>
   );
 }

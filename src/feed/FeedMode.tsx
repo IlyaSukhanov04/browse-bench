@@ -1,0 +1,92 @@
+import { useMemo, useRef, useState } from 'react';
+import { Segmented, Toggle } from '../components/ui';
+import { buildSequence, layoutFeed, type Device, type Surface } from '../core/layout';
+import { RIVALS } from '../data/rivals';
+import { useElementSize } from '../lib/useElementSize';
+import type { TestCard } from './card';
+import { CHROME_H, FeedStage, type Theme } from './FeedStage';
+import './feed.css';
+
+const CARD_COUNT: Record<Surface, number> = { home: 40, vertical: 63, row: 42 };
+
+/** Where the tested card sits while you look around: near the top, with cards on every side. */
+function restingSlot(surface: Surface, device: Device, columns: number): number {
+  if (surface === 'home' && device === 'mobile') return 1;
+  return columns + 1;
+}
+
+export function FeedMode({ card }: { card: TestCard }) {
+  const [surface, setSurface] = useState<Surface>('home');
+  const [device, setDevice] = useState<Device>('desktop');
+  const [theme, setTheme] = useState<Theme>('dark');
+  const [marked, setMarked] = useState(true);
+
+  const stageRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const stage = useElementSize(stageRef);
+  const width = device === 'mobile' ? Math.min(390, stage.width) : stage.width;
+  const height = device === 'mobile' ? Math.min(800, stage.height) : stage.height;
+
+  const count = CARD_COUNT[surface];
+  const layout = useMemo(() => layoutFeed(surface, device, Math.max(width, 280), count), [surface, device, width, count]);
+  const targetSlot = restingSlot(surface, device, layout.columns);
+
+  const sequence = useMemo(() => {
+    const all = RIVALS.map((_, i) => i);
+    return buildSequence({
+      count,
+      targetSlot,
+      seed: 7,
+      niche: all.filter((i) => RIVALS[i].niche === card.niche),
+      others: all.filter((i) => RIVALS[i].niche !== card.niche),
+    });
+  }, [count, targetSlot, card.niche]);
+
+  return (
+    <main className="bench">
+      <aside className="panel" aria-label="Your card" />
+      <div className="centre">
+        <div className="toolbar">
+          <Segmented
+            label="Surface"
+            value={surface}
+            onChange={setSurface}
+            options={[
+              { value: 'home', label: 'YouTube Home' },
+              { value: 'vertical', label: 'Shorts / Reels 3:4' },
+              { value: 'row', label: 'Browse row' },
+            ]}
+          />
+          <Segmented
+            label="Device"
+            value={device}
+            onChange={setDevice}
+            options={[
+              { value: 'desktop', label: 'Desktop' },
+              { value: 'mobile', label: 'Mobile' },
+            ]}
+          />
+          <Segmented
+            label="Theme"
+            value={theme}
+            onChange={setTheme}
+            options={[
+              { value: 'light', label: 'Light' },
+              { value: 'dark', label: 'Dark' },
+            ]}
+          />
+          <Toggle label="Mark my card" checked={marked} onChange={setMarked} />
+        </div>
+        <div className="stage" ref={stageRef}>
+          {stage.width > 0 && (
+            <FeedStage
+              {...{ card, surface, device, theme, layout, sequence, width, height, marked, scrollRef }}
+              height={Math.max(height, CHROME_H * 4)}
+            />
+          )}
+        </div>
+      </div>
+      <aside className="panel" aria-label="Diagnostics" />
+    </main>
+  );
+}
