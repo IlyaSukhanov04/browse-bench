@@ -39,7 +39,7 @@ function gridSpec(surface: Exclude<Surface, 'row'>, device: Device, width: numbe
     return device === 'mobile'
       ? { columns: 1, gapX: 0, gapY: 14, padX: 0, padY: 0, aspect: 16 / 9, metaH: 78 }
       : {
-          columns: clamp(Math.floor((width - 32) / 270), 2, 5),
+          columns: clamp(Math.floor((width - 32) / 240), 2, 5),
           gapX: 16,
           gapY: 28,
           padX: 20,

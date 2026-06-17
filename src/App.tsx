@@ -30,7 +30,7 @@ export function App() {
         />
         <p className="tagline">Everything stays in this browser tab.</p>
       </header>
-      {card && mode === 'feed' && <FeedMode card={card} />}
+      {card && mode === 'feed' && <FeedMode card={card} onCardChange={setCard} />}
     </div>
   );
 }

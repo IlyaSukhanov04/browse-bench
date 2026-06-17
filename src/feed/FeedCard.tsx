@@ -3,7 +3,7 @@ import type { CardBox, Surface } from '../core/layout';
 
 export interface CardView {
   image: string;
-  /** Horizontal crop position, 0..1. */
+  /** Where the crop sits along whichever axis is cut, 0..1. */
   focus: number;
   title: string;
   channel: string;
@@ -32,7 +32,7 @@ export const FeedCard = memo(function FeedCard({ box, view, surface, tested, mar
       style={{ transform: `translate(${box.x}px, ${box.y}px)`, width: box.w, height: box.h }}
     >
       <div className="card-image" style={{ height: box.imageH }}>
-        <img src={view.image} alt="" draggable={false} style={{ objectPosition: `${view.focus * 100}% 50%` }} />
+        <img src={view.image} alt="" draggable={false} style={{ objectPosition: `${view.focus * 100}% ${view.focus * 100}%` }} />
         {vertical ? (
           <span className="card-plays">
             <svg viewBox="0 0 10 10" aria-hidden="true">

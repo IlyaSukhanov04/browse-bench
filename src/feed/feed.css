@@ -227,3 +227,53 @@
 .feed[data-device='mobile'] .card[data-surface='vertical'][data-marked] .card-image::after {
   inset: 0;
 }
+
+/* Card panel */
+
+.samples {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.sample {
+  display: grid;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  font-size: 13px;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.sample img {
+  display: block;
+  width: 100%;
+  border-radius: 4px;
+}
+
+.sample:hover,
+.sample[aria-pressed='true'] {
+  color: var(--ink);
+}
+
+.sample[aria-pressed='true'] img {
+  outline: 2px solid var(--tape);
+  outline-offset: 2px;
+}
+
+.avatar-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar-row img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+}

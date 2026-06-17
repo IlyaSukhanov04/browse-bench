@@ -4,6 +4,7 @@ import { buildSequence, layoutFeed, type Device, type Surface } from '../core/la
 import { RIVALS } from '../data/rivals';
 import { useElementSize } from '../lib/useElementSize';
 import type { TestCard } from './card';
+import { CardPanel } from './CardPanel';
 import { CHROME_H, FeedStage, type Theme } from './FeedStage';
 import './feed.css';
 
@@ -15,7 +16,12 @@ function restingSlot(surface: Surface, device: Device, columns: number): number 
   return columns + 1;
 }
 
-export function FeedMode({ card }: { card: TestCard }) {
+interface Props {
+  card: TestCard;
+  onCardChange: (card: TestCard) => void;
+}
+
+export function FeedMode({ card, onCardChange }: Props) {
   const [surface, setSurface] = useState<Surface>('home');
   const [device, setDevice] = useState<Device>('desktop');
   const [theme, setTheme] = useState<Theme>('dark');
@@ -44,7 +50,7 @@ export function FeedMode({ card }: { card: TestCard }) {
 
   return (
     <main className="bench">
-      <aside className="panel" aria-label="Your card" />
+      <CardPanel card={card} onChange={onCardChange} />
       <div className="centre">
         <div className="toolbar">
           <Segmented
