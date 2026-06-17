@@ -38,6 +38,13 @@ describe('measureTextContrast', () => {
     expect(flat).toEqual({ ratio: 1, grade: 'Fail', inkShare: 0 });
   });
 
+  it('measures against the local backdrop when it changes under the text', () => {
+    // Light lettering on a light sky, with a dark hill below that carries no text.
+    const px = withBars([190, 205, 215], [225, 235, 240], 20, 10, 120, 45);
+    paint(px, 0, 60, 160, 30, [20, 25, 30]);
+    expect(measureTextContrast(px, { x: 0.1, y: 0.1, w: 0.8, h: 0.75 }).ratio).toBeLessThan(2);
+  });
+
   it('reports how much of the region the lettering fills', () => {
     const { inkShare } = measureTextContrast(withBars([0, 0, 0], [255, 255, 255], 0, 0, 160, 90), FULL);
     expect(inkShare).toBeCloseTo(0.4, 1);
@@ -50,6 +57,11 @@ describe('findTextRegion', () => {
     expect(region).not.toBeNull();
     const letters = { x: 88 / 160, y: 10 / 90, w: 64 / 160, h: 22 / 90 };
     expect(overlapShare(letters, region!)).toBeGreaterThan(0.8);
+  });
+
+  it('finds faint lettering too', () => {
+    const region = findTextRegion(withBars([180, 200, 215], [222, 232, 240], 10, 10, 64, 22));
+    expect(overlapShare({ x: 10 / 160, y: 10 / 90, w: 64 / 160, h: 22 / 90 }, region!)).toBeGreaterThan(0.8);
   });
 
   it('returns null when nothing looks like text', () => {

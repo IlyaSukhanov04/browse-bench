@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, type ReactNode } from 'react';
 import type { CardBox, Surface } from '../core/layout';
 
 export interface CardView {
@@ -11,6 +11,8 @@ export interface CardView {
   views: string;
   age: string;
   duration: string;
+  /** Heatmap drawn over the image. */
+  heat: string | null;
 }
 
 interface Props {
@@ -19,9 +21,10 @@ interface Props {
   surface: Surface;
   tested: boolean;
   marked: boolean;
+  children?: ReactNode;
 }
 
-export const FeedCard = memo(function FeedCard({ box, view, surface, tested, marked }: Props) {
+export const FeedCard = memo(function FeedCard({ box, view, surface, tested, marked, children }: Props) {
   const vertical = surface === 'vertical';
   return (
     <article
@@ -33,6 +36,8 @@ export const FeedCard = memo(function FeedCard({ box, view, surface, tested, mar
     >
       <div className="card-image" style={{ height: box.imageH }}>
         <img src={view.image} alt="" draggable={false} style={{ objectPosition: `${view.focus * 100}% ${view.focus * 100}%` }} />
+        {view.heat && <img className="heat" src={view.heat} alt="" draggable={false} />}
+        {children}
         {vertical ? (
           <span className="card-plays">
             <svg viewBox="0 0 10 10" aria-hidden="true">

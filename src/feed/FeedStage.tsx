@@ -1,9 +1,14 @@
-import { type RefObject } from 'react';
+import { useMemo, type RefObject } from 'react';
+import type { Rect } from '../core/geometry';
 import { SHELF_TITLE_H, SHELVES, type Device, type FeedLayout, type FeedSequence, type Surface } from '../core/layout';
+import type { Pixels } from '../core/pixels';
+import type { Zone } from '../core/safeZones';
 import { NICHE_LABEL, RIVALS } from '../data/rivals';
-import { rivalArtwork, rivalAvatar } from '../lib/artwork';
+import { heatUrl, rivalArtwork, rivalAvatar, rivalHeatUrl } from '../lib/artwork';
 import { sourceFor, type TestCard } from './card';
 import { FeedCard, type CardView } from './FeedCard';
+import type { Lenses } from './lenses';
+import { ZoneOverlay } from './ZoneOverlay';
 
 export type Theme = 'light' | 'dark';
 
@@ -19,15 +24,39 @@ interface Props {
   width: number;
   height: number;
   marked: boolean;
+  lenses: Lenses;
+  zones: readonly Zone[];
+  /** What the surface shows of the tested image, and those pixels. */
+  visible: Rect;
+  frame: Pixels;
   scrollRef: RefObject<HTMLDivElement | null>;
 }
 
-function rivalView(index: number, vertical: boolean): CardView {
-  const r = RIVALS[index];
-  return { ...r, image: rivalArtwork(index, vertical).url, avatar: rivalAvatar(index), focus: 0.5 };
+const rivalViews = new Map<string, CardView>();
+
+/** Cached so cards keep the same props and skip re-rendering while a lens or title changes. */
+function rivalView(index: number, vertical: boolean, map: Lenses['map']): CardView {
+  const key = `${index}/${vertical}/${map}`;
+  let view = rivalViews.get(key);
+  if (!view) {
+    const { title, channel, views, age, duration } = RIVALS[index];
+    view = {
+      title,
+      channel,
+      views,
+      age,
+      duration,
+      image: rivalArtwork(index, vertical).url,
+      avatar: rivalAvatar(index),
+      focus: 0.5,
+      heat: map === 'off' ? null : rivalHeatUrl(index, vertical, map),
+    };
+    rivalViews.set(key, view);
+  }
+  return view;
 }
 
-function testedView(card: TestCard, vertical: boolean): CardView {
+function testedView(card: TestCard, vertical: boolean, heat: string | null): CardView {
   return {
     image: sourceFor(card, vertical).url,
     focus: card.focus,
@@ -37,12 +66,15 @@ function testedView(card: TestCard, vertical: boolean): CardView {
     views: '1.1K',
     age: '2 hours ago',
     duration: '12:34',
+    heat,
   };
 }
 
 export function FeedStage(props: Props) {
   const { card, surface, device, theme, layout, sequence, width, height, marked, scrollRef } = props;
+  const { lenses, zones, visible, frame } = props;
   const vertical = surface === 'vertical';
+  const heat = useMemo(() => (lenses.map === 'off' ? null : heatUrl(frame, lenses.map)), [frame, lenses.map]);
   const shelfNames = [`More in ${NICHE_LABEL[card.niche]}`, 'Popular this week', 'New for you'];
 
   return (
@@ -54,7 +86,14 @@ export function FeedStage(props: Props) {
         <span className="feed-search">{vertical ? 'Reels' : surface === 'row' ? 'Browse' : 'Search'}</span>
         <img src={card.avatar} alt="" />
       </div>
-      <div className="feed-scroll" ref={scrollRef} tabIndex={0} role="region" aria-label="Simulated feed">
+      <div
+        className="feed-scroll"
+        ref={scrollRef}
+        tabIndex={0}
+        role="region"
+        aria-label="Simulated feed"
+        style={lenses.squint > 0 ? { filter: `blur(${lenses.squint}px)` } : undefined}
+      >
         <div className="feed-content" style={{ width: layout.width, height: layout.height }}>
           {surface === 'row' &&
             shelfNames.slice(0, SHELVES).map((name, i) => {
@@ -77,8 +116,10 @@ export function FeedStage(props: Props) {
                 surface={surface}
                 tested={tested}
                 marked={marked}
-                view={tested ? testedView(card, vertical) : rivalView(rival, vertical)}
-              />
+                view={tested ? testedView(card, vertical, heat) : rivalView(rival, vertical, lenses.map)}
+              >
+                {tested && zones.length > 0 && <ZoneOverlay zones={zones} visible={visible} />}
+              </FeedCard>
             );
           })}
         </div>

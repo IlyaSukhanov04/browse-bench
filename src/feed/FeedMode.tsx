@@ -1,11 +1,16 @@
 import { useMemo, useRef, useState } from 'react';
 import { Segmented, Toggle } from '../components/ui';
+import type { Rect } from '../core/geometry';
 import { buildSequence, layoutFeed, type Device, type Surface } from '../core/layout';
+import { zonesFor } from '../core/safeZones';
 import { RIVALS } from '../data/rivals';
 import { useElementSize } from '../lib/useElementSize';
-import type { TestCard } from './card';
+import { sourceFor, type TestCard } from './card';
 import { CardPanel } from './CardPanel';
+import { DiagnosticsPanel } from './DiagnosticsPanel';
 import { CHROME_H, FeedStage, type Theme } from './FeedStage';
+import { NO_LENSES, OVERLAY_IDS, type Lenses } from './lenses';
+import { useReadings } from './useReadings';
 import './feed.css';
 
 const CARD_COUNT: Record<Surface, number> = { home: 40, vertical: 63, row: 42 };
@@ -27,6 +32,9 @@ export function FeedMode({ card, onCardChange }: Props) {
   const [theme, setTheme] = useState<Theme>('dark');
   const [marked, setMarked] = useState(true);
 
+  const [lenses, setLenses] = useState<Lenses>(NO_LENSES);
+  const [drawnText, setDrawnText] = useState<{ source: unknown; rect: Rect } | null>(null);
+
   const stageRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const stage = useElementSize(stageRef);
@@ -47,6 +55,24 @@ export function FeedMode({ card, onCardChange }: Props) {
       others: all.filter((i) => RIVALS[i].niche !== card.niche),
     });
   }, [count, targetSlot, card.niche]);
+
+  const vertical = surface === 'vertical';
+  const source = sourceFor(card, vertical);
+  // A hand-drawn box only applies to the image it was drawn on.
+  const manualText = drawnText?.source === source ? drawnText.rect : null;
+  const readings = useReadings({
+    card,
+    vertical,
+    layout,
+    sequence,
+    slot: targetSlot,
+    manualText,
+    squintPx: lenses.squint,
+  });
+  const zones = useMemo(
+    () => OVERLAY_IDS.filter((id) => lenses.overlays[id]).flatMap((id) => zonesFor(id, source.aspect, card.focus)),
+    [lenses.overlays, source, card.focus],
+  );
 
   return (
     <main className="bench">
@@ -86,13 +112,23 @@ export function FeedMode({ card, onCardChange }: Props) {
         <div className="stage" ref={stageRef}>
           {stage.width > 0 && (
             <FeedStage
-              {...{ card, surface, device, theme, layout, sequence, width, height, marked, scrollRef }}
+              {...{ card, surface, device, theme, layout, sequence, width, height, marked, scrollRef, lenses, zones }}
+              visible={readings.visible}
+              frame={readings.frame}
               height={Math.max(height, CHROME_H * 4)}
             />
           )}
         </div>
       </div>
-      <aside className="panel" aria-label="Diagnostics" />
+      <DiagnosticsPanel
+        source={source}
+        zones={zones}
+        lenses={lenses}
+        readings={readings}
+        manualText={manualText}
+        onLensesChange={setLenses}
+        onTextChange={(rect) => setDrawnText(rect && { source, rect })}
+      />
     </main>
   );
 }

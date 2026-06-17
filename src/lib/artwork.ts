@@ -1,9 +1,10 @@
 import { paintAvatar, paintThumbnail, HEADLINE_FONT, type Recipe } from '../art/thumbnail';
 import type { Person } from '../art/person';
+import { contrastHeatmap, luminanceHeatmap } from '../core/luminance';
 import type { Pixels } from '../core/pixels';
 import { RIVALS } from '../data/rivals';
 import { SAMPLES, type Sample } from '../data/samples';
-import { makeCanvas, readPixels, toUrl } from './canvas';
+import { makeCanvas, readPixels, toCanvas, toUrl } from './canvas';
 
 export interface Artwork {
   canvas: HTMLCanvasElement;
@@ -71,3 +72,19 @@ export const sampleArtwork = memo((sample: Sample) => ({
 }));
 
 export const firstSample = SAMPLES[0];
+
+export function heatUrl(px: Pixels, kind: 'luminance' | 'contrast'): string {
+  return toUrl(toCanvas(kind === 'luminance' ? luminanceHeatmap(px) : contrastHeatmap(px)));
+}
+
+const heatCache = new Map<string, string>();
+
+export function rivalHeatUrl(index: number, vertical: boolean, kind: 'luminance' | 'contrast'): string {
+  const key = `${index}/${vertical}/${kind}`;
+  let url = heatCache.get(key);
+  if (!url) {
+    url = heatUrl(rivalPixels(index, vertical), kind);
+    heatCache.set(key, url);
+  }
+  return url;
+}
