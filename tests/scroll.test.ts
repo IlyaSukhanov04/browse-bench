@@ -41,6 +41,10 @@ describe('exposureOf', () => {
     expect(at(SPEEDS.medium)).toBeLessThan(at(SPEEDS.slow));
   });
 
+  it('keeps the window open for a moment when the feed ends on the card', () => {
+    expect(exposureOf(4900, 200, 700, 780, 4300).leave).toBeCloseTo(timeAtOffset(4300, 780) + 1.5, 6);
+  });
+
   it('counts a card that is visible from the start as entering at zero', () => {
     expect(exposureOf(0, 200, 700, 780, 5000).enter).toBe(0);
   });

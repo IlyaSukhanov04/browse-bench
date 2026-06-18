@@ -3,6 +3,7 @@ import {
   buildSequence,
   layoutFeed,
   neighbourSlots,
+  randomShelfSlot,
   randomTargetSlot,
   type CardBox,
   type Device,
@@ -86,6 +87,17 @@ describe('target placement', () => {
       expect(slot).toBeGreaterThanOrEqual(16);
       expect(slot).toBeLessThan(30);
     }
+  });
+
+  it('hides the card partway along a shelf', () => {
+    const seen = new Set<number>();
+    for (let seed = 0; seed < 200; seed++) {
+      const slot = randomShelfSlot(18, seed);
+      seen.add(Math.floor(slot / 18));
+      expect(slot % 18).toBeGreaterThanOrEqual(7);
+      expect(slot % 18).toBeLessThan(14);
+    }
+    expect([...seen].sort()).toEqual([0, 1, 2]);
   });
 
   it('lists the cards around a slot', () => {

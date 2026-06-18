@@ -37,11 +37,14 @@ export interface Exposure {
   leave: number;
 }
 
+/** If the feed ends before the card scrolls off, it stays put this long before the run is over. */
+const REST = 1.5;
+
 /** When a card is on screen during a run. `start` and `size` are along the scroll axis. */
 export function exposureOf(start: number, size: number, viewport: number, speed: number, maxOffset: number): Exposure {
   const middle = start + size / 2;
   const enter = timeAtOffset(clamp(middle - viewport, 0, maxOffset), speed);
-  const leave = timeAtOffset(clamp(middle, 0, maxOffset), speed);
+  const leave = middle > maxOffset ? timeAtOffset(maxOffset, speed) + REST : timeAtOffset(middle, speed);
   return { enter, leave };
 }
 

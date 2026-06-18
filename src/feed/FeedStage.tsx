@@ -30,6 +30,8 @@ interface Props {
   visible: Rect;
   frame: Pixels;
   scrollRef: RefObject<HTMLDivElement | null>;
+  /** Set while a run is on, to catch taps on the feed. */
+  onTap?: () => void;
 }
 
 const rivalViews = new Map<string, CardView>();
@@ -72,7 +74,7 @@ function testedView(card: TestCard, vertical: boolean, heat: string | null): Car
 
 export function FeedStage(props: Props) {
   const { card, surface, device, theme, layout, sequence, width, height, marked, scrollRef } = props;
-  const { lenses, zones, visible, frame } = props;
+  const { lenses, zones, visible, frame, onTap } = props;
   const vertical = surface === 'vertical';
   const heat = useMemo(() => (lenses.map === 'off' ? null : heatUrl(frame, lenses.map)), [frame, lenses.map]);
   const shelfNames = [`More in ${NICHE_LABEL[card.niche]}`, 'Popular this week', 'New for you'];
@@ -92,6 +94,8 @@ export function FeedStage(props: Props) {
         tabIndex={0}
         role="region"
         aria-label="Simulated feed"
+        data-running={onTap ? true : undefined}
+        onPointerDown={onTap}
         style={lenses.squint > 0 ? { filter: `blur(${lenses.squint}px)` } : undefined}
       >
         <div className="feed-content" style={{ width: layout.width, height: layout.height }}>

@@ -419,3 +419,104 @@
   font-weight: 600;
   text-align: right;
 }
+
+/* Scroll stress test */
+
+.stress {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px;
+  min-height: 96px;
+  padding: 12px 16px;
+}
+
+.stress-controls {
+  display: grid;
+  grid-template-columns: 148px auto;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.stress-controls .segmented {
+  background: var(--raised);
+}
+
+.stress-controls .toggle {
+  grid-column: 2;
+}
+
+.stress-controls .button-main {
+  grid-row: span 2;
+  align-self: stretch;
+}
+
+.stress-status {
+  display: grid;
+  gap: 10px;
+}
+
+.stress-status p {
+  min-height: 2.9em;
+  color: var(--ink-soft);
+}
+
+.stress-status strong {
+  display: block;
+  color: var(--ink);
+  font-size: 16px;
+}
+
+.stress-status [data-verdict='caught'] {
+  color: var(--good);
+}
+
+.stress-status [data-verdict='late'],
+.stress-status [data-verdict='early'] {
+  color: var(--warn);
+}
+
+.stress-status [data-verdict='missed'] {
+  color: var(--bad);
+}
+
+.track {
+  position: relative;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--raised);
+}
+
+.track-progress {
+  height: 100%;
+  border-radius: 2px;
+  background: var(--ink-soft);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.track-window {
+  position: absolute;
+  inset-block: 0;
+  border-radius: 2px;
+  background: var(--tape);
+}
+
+.track-tap {
+  position: absolute;
+  inset-block: -5px;
+  width: 3px;
+  margin-left: -1px;
+  background: #ffffff;
+  outline: 2px solid var(--bench);
+}
+
+.stress-score {
+  min-width: 112px;
+  text-align: right;
+}
+
+.feed-scroll[data-running] {
+  cursor: pointer;
+  user-select: none;
+}
