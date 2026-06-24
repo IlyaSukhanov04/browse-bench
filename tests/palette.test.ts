@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { deltaE, rgbToLab, type RGB } from '../src/core/color';
-import { extractPalette, paletteContrast, paletteRoles } from '../src/core/palette';
+import { asLight, extractPalette, paletteContrast, paletteRoles } from '../src/core/palette';
 import { createPixels } from '../src/core/pixels';
 import { paint, solid } from './helpers';
 
@@ -58,6 +58,13 @@ describe('paletteRoles', () => {
     expect(roles.light).toEqual([255, 255, 255]);
     expect(roles.dark).toEqual([16, 18, 24]);
     expect(paletteRoles([]).base).toBeDefined();
+  });
+});
+
+describe('asLight', () => {
+  it('brightens dark colours and leaves bright ones alone', () => {
+    expect(rgbToLab(asLight([90, 50, 20]))[0]).toBeGreaterThanOrEqual(65);
+    expect(asLight(YELLOW)).toEqual(YELLOW);
   });
 });
 

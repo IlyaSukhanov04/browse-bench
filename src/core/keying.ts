@@ -46,9 +46,18 @@ export function detectKeyColor(px: Pixels): KeyGuess | null {
 
 const VIVID = 30;
 
-/** Distance from the key. Vivid screens are matched mostly by hue, so shadows on them still go. */
+/** Whether a colour is saturated enough to be a studio screen rather than a wall. */
+export function isScreen(color: RGB): boolean {
+  return chroma(rgbToLab(color)) >= VIVID;
+}
+
+/**
+ * Distance from the key. Vivid screens are matched mostly by hue, so shadows on them still go.
+ * White and grey walls are matched more strictly, because skin and clothes come much closer to them.
+ */
 function keyDistance(lab: Lab, key: Lab, vivid: boolean): number {
-  return Math.hypot((lab[0] - key[0]) * (vivid ? 0.3 : 1), lab[1] - key[1], lab[2] - key[2]);
+  const [l, a, b] = [lab[0] - key[0], lab[1] - key[1], lab[2] - key[2]];
+  return vivid ? Math.hypot(l * 0.3, a, b) : Math.hypot(l, a, b) * 1.8;
 }
 
 export interface KeyOptions {
@@ -71,7 +80,7 @@ export function removeBackground(px: Pixels, options: KeyOptions): Pixels {
   const { width, height } = px;
   const out = clonePixels(px);
   const key = rgbToLab(options.key);
-  const vivid = chroma(key) >= VIVID;
+  const vivid = isScreen(options.key);
   const limit = options.tolerance + options.softness;
   const distance = new Float32Array(width * height);
   for (let p = 0, i = 0; p < distance.length; p++, i += 4) {

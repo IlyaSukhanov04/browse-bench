@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { RGB } from '../src/core/color';
-import { detectKeyColor, featherEdge, removeBackground, trimTransparent, type KeyOptions } from '../src/core/keying';
+import { detectKeyColor, featherEdge, isScreen, removeBackground, trimTransparent, type KeyOptions } from '../src/core/keying';
 import { createPixels } from '../src/core/pixels';
 import { at, paint, solid } from './helpers';
 
@@ -53,6 +53,14 @@ describe('removeBackground', () => {
     expect(at(everywhere, 30, 33)[3]).toBe(0);
   });
 
+  it('does not eat into brown skin on a white wall at the default tolerance', () => {
+    const skin: RGB = [146, 104, 81];
+    const px = paint(solid(60, 60, [236, 234, 230]), 20, 15, 20, 45, skin);
+    const out = removeBackground(px, options({ key: [215, 213, 209], tolerance: 34, softness: 14, reach: 'connected' }));
+    expect(at(out, 2, 2)[3]).toBe(0);
+    expect(at(out, 30, 40)[3]).toBe(255);
+  });
+
   it('despill pulls the green tint down to the next channel', () => {
     const px = paint(studio(GREEN), 20, 15, 2, 45, [170, 200, 130]);
     const out = removeBackground(px, options({ despill: 1 }));
@@ -65,6 +73,12 @@ describe('removeBackground', () => {
     removeBackground(px, options({ despill: 1 }));
     expect(at(px, 2, 2)).toEqual([...GREEN, 255]);
   });
+});
+
+it('tells a studio screen from a wall', () => {
+  expect(isScreen(GREEN)).toBe(true);
+  expect(isScreen([40, 100, 210])).toBe(true);
+  expect(isScreen([236, 234, 230])).toBe(false);
 });
 
 describe('featherEdge', () => {

@@ -39,7 +39,7 @@ export function CompareView({ left, right }: { left: CompareSide; right: Compare
   /** Null follows the stage size. */
   const [picked, setPicked] = useState<View | null>(null);
   const view = clampView(picked ?? { zoom: fit, cx: 0.5, cy: 0.5 }, stage, FRAME);
-  const [divider, setDivider] = useState(0.5);
+  const [divider, setDivider] = useState(0.4);
   const drag = useRef<{ kind: 'divider' | 'pan'; x: number; y: number } | null>(null);
 
   // React attaches wheel handlers as passive, which cannot stop the page from scrolling.

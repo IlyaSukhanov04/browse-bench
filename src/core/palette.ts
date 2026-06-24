@@ -1,4 +1,4 @@
-import { chroma, contrastRatio, deltaE, rgbToLab, type Lab, type RGB } from './color';
+import { chroma, contrastRatio, deltaE, mixRgb, rgbToLab, type Lab, type RGB } from './color';
 import type { Pixels } from './pixels';
 
 export interface Swatch {
@@ -132,6 +132,13 @@ export function paletteRoles(palette: readonly Swatch[]): PaletteRoles {
     dark: darkest.lab[0] < 35 ? darkest.rgb : [16, 18, 24],
     light: lightest.lab[0] > 75 ? lightest.rgb : [255, 255, 255],
   };
+}
+
+/** Lift a colour until it is bright enough to work as a light source. */
+export function asLight(color: RGB): RGB {
+  let lit = color;
+  for (let t = 0.1; rgbToLab(lit)[0] < 65 && t <= 1; t += 0.1) lit = mixRgb(color, [255, 255, 255], t);
+  return lit;
 }
 
 /** Highest contrast ratio between two colours that both cover a visible area. */
