@@ -1,5 +1,6 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import type { RGB } from '../core/color';
+import type { Rect } from '../core/geometry';
 import { colorStats, harmonize } from '../core/grade';
 import { detectKeyColor, featherEdge, isScreen, removeBackground, trimTransparent } from '../core/keying';
 import { asLight, extractPalette, paletteContrast, paletteRoles, type PaletteRoles, type Swatch } from '../core/palette';
@@ -10,6 +11,12 @@ import { readPixels, toCanvas } from '../lib/canvas';
 import { drawHeadline } from './headline';
 import type { RemixState } from './state';
 
+export interface Rendered {
+  canvas: HTMLCanvasElement;
+  /** Where the headline is, 0..1 of the frame. */
+  headline: Rect | null;
+}
+
 export interface Remix {
   palette: Swatch[];
   roles: PaletteRoles;
@@ -19,7 +26,7 @@ export interface Remix {
   keyColor: RGB | null;
   headlineContrast: TextContrast | null;
   frame: HTMLCanvasElement | null;
-  render: (width: number) => HTMLCanvasElement;
+  render: (width: number) => Rendered;
 }
 
 const PREVIEW_WIDTH = 640;
@@ -103,7 +110,13 @@ export function useRemix(state: RemixState): Remix {
     return () => clearTimeout(timer);
   }, [compose]);
 
-  const render = useCallback((width: number) => toCanvas(compose(width).pixels), [compose]);
+  const render = useCallback(
+    (width: number) => {
+      const { pixels, bounds } = compose(width);
+      return { canvas: toCanvas(pixels), headline: bounds };
+    },
+    [compose],
+  );
 
   return { palette, roles, referenceContrast, keyColor, render, ...output };
 }

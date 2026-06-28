@@ -30,7 +30,7 @@ export function CardPanel({ card, onChange }: Props) {
         <FilePick
           label="Upload thumbnail"
           hint="16:9 works best. Drop a file here."
-          onFile={(f) => load(f, (c) => ({ wide: artwork(c), tall: null, sampleId: null }))}
+          onFile={(f) => load(f, (c) => ({ wide: artwork(c), tall: null, headline: null, sampleId: null }))}
         />
         <FilePick
           compact

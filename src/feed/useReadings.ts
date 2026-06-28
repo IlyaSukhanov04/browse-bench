@@ -63,7 +63,8 @@ export function useReadings({ card, vertical, layout, sequence, slot, manualText
     return standOut(signature, around);
   }, [layout, sequence, slot, vertical, signature]);
 
-  const text = manualText ?? detected;
+  const known = source === card.wide ? card.headline : null;
+  const text = manualText ?? known ?? detected;
   const textContrast = useMemo(() => {
     const shown = text && project(text, visible);
     return shown ? measureTextContrast(frame, shown) : null;

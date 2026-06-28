@@ -13,10 +13,11 @@ const FONT: Record<HeadlineSettings['font'], string> = {
 /** The colour the headline uses: the picked one, or the best fit for its style. */
 function headlineColor(settings: HeadlineSettings, roles: PaletteRoles, backdrop: RemixSettings['backdrop']): RGB {
   if (settings.color) return settings.color;
-  if (settings.style === 'plate') return roles.accent;
   if (settings.style === 'outline') return [255, 255, 255];
   // A split backdrop shows the accent on its right half.
-  return readableInk(backdrop === 'split' && settings.x > 0.5 ? roles.accent : roles.base);
+  const onAccent = backdrop === 'split' && settings.x > 0.5;
+  if (settings.style === 'plate') return onAccent ? roles.base : roles.accent;
+  return readableInk(onAccent ? roles.accent : roles.base);
 }
 
 export interface HeadlineLayer {

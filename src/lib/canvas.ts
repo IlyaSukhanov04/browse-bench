@@ -54,3 +54,20 @@ export function toCanvas(px: Pixels): HTMLCanvasElement {
 export function toUrl(canvas: HTMLCanvasElement): string {
   return canvas.toDataURL('image/jpeg', 0.92);
 }
+
+export type ExportFormat = 'png' | 'jpg';
+
+/** Download a canvas as a file and return its size in bytes. */
+export async function saveCanvas(canvas: HTMLCanvasElement, name: string, format: ExportFormat): Promise<number> {
+  const type = format === 'png' ? 'image/png' : 'image/jpeg';
+  const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, type, 0.94));
+  if (!blob) throw new Error('The image could not be saved. Try a smaller size.');
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  link.click();
+  // Give the browser time to start reading the file before it goes away.
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  return blob.size;
+}

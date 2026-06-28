@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Segmented } from './components/ui';
 import { cardFromSample, type TestCard } from './feed/card';
 import { FeedMode } from './feed/FeedMode';
-import { firstSample, loadHeadlineFonts } from './lib/artwork';
+import { artwork, firstSample, loadHeadlineFonts } from './lib/artwork';
 import { RemixMode } from './remix/RemixMode';
 import { initialRemix, type RemixState } from './remix/state';
 
@@ -39,7 +39,14 @@ export function App() {
       </header>
       {card && mode === 'feed' && <FeedMode card={card} onCardChange={setCard} />}
       {remix && mode === 'remix' && (
-        <RemixMode state={remix} onChange={(update) => setRemix((s) => s && update(s))} />
+        <RemixMode
+          state={remix}
+          onChange={(update) => setRemix((s) => s && update(s))}
+          onSendToFeed={({ canvas, headline }) => {
+            setCard((c) => c && { ...c, wide: artwork(canvas), tall: null, headline, sampleId: null });
+            setMode('feed');
+          }}
+        />
       )}
     </div>
   );
