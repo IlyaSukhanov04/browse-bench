@@ -47,12 +47,15 @@ export function useStressTest({ layout, scrollRef }: Input) {
     (blind: boolean) => {
       const seed = Math.floor(Math.random() * 2 ** 31);
       const count = layout.boxes.length;
-      const slot = layout.axis === 'x' ? randomShelfSlot(layout.columns, seed) : randomTargetSlot(count, seed);
+      const tall = scrollRef.current?.clientHeight ?? Infinity;
+      const inView = layout.boxes.filter((b) => b.slot % layout.columns === 0 && b.y + b.imageH <= tall).length;
+      const slot =
+        layout.axis === 'x' ? randomShelfSlot(layout.columns, seed, inView) : randomTargetSlot(count, seed);
       setRun({ seed, slot, blind });
       setResult(null);
       setPhase('ready');
     },
-    [layout],
+    [layout, scrollRef],
   );
 
   /** Forget the current run and put the card back in its resting place. */

@@ -100,6 +100,10 @@ describe('target placement', () => {
     expect([...seen].sort()).toEqual([0, 1, 2]);
   });
 
+  it('stays on the shelves that are in view', () => {
+    for (let seed = 0; seed < 50; seed++) expect(randomShelfSlot(18, seed, 1)).toBeLessThan(18);
+  });
+
   it('lists the cards around a slot', () => {
     const layout = layoutFeed('home', 'desktop', 1200, 24);
     expect(neighbourSlots(layout, 9).sort((a, b) => a - b)).toEqual([4, 5, 6, 8, 10, 12, 13, 14]);

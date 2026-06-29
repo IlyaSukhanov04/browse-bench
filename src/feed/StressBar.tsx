@@ -26,7 +26,7 @@ export function StressBar({ test }: { test: StressTest }) {
   const summary = summarise(attempts);
 
   let headline = 'Does it stop the scroll?';
-  let detail = 'Your card hides somewhere down the feed. Press Space the moment you see it.';
+  let detail = 'Your card hides somewhere down the feed. Press Space or tap it the moment you see it.';
   if (phase === 'ready') {
     headline = 'Get ready';
     detail = 'Watch the feed. Press Space or tap it when you see your card.';

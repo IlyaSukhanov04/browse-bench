@@ -38,22 +38,26 @@ export function CompareView({ left, right }: { left: CompareSide; right: Compare
   const fit = fitZoom(stage, FRAME);
   /** Null follows the stage size. */
   const [picked, setPicked] = useState<View | null>(null);
-  const view = clampView(picked ?? { zoom: fit, cx: 0.5, cy: 0.5 }, stage, FRAME);
-  const [divider, setDivider] = useState(0.4);
+  const resolve = (v: View | null) => clampView(v ?? { zoom: fit, cx: 0.5, cy: 0.5 }, stage, FRAME);
+  const view = resolve(picked);
+  const [divider, setDivider] = useState(0.3);
   const drag = useRef<{ kind: 'divider' | 'pan'; x: number; y: number } | null>(null);
 
   // React attaches wheel handlers as passive, which cannot stop the page from scrolling.
-  const latest = useRef({ view, stage });
-  latest.current = { view, stage };
+  const latest = useRef({ resolve, stage });
+  latest.current = { resolve, stage };
   useEffect(() => {
     const el = ref.current!;
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
-      const { view: v, stage: s } = latest.current;
+      const { resolve: current, stage: s } = latest.current;
       const rect = el.getBoundingClientRect();
       const point = { x: e.clientX - rect.left, y: e.clientY - rect.top };
-      const next = Math.max(fitZoom(s, FRAME), v.zoom * Math.exp(-e.deltaY * 0.0015));
-      setPicked(zoomAt(v, s, FRAME, point, next));
+      setPicked((picked) => {
+        const v = current(picked);
+        const next = Math.max(fitZoom(s, FRAME), v.zoom * Math.exp(-e.deltaY * 0.0015));
+        return zoomAt(v, s, FRAME, point, next);
+      });
     };
     el.addEventListener('wheel', onWheel, { passive: false });
     return () => el.removeEventListener('wheel', onWheel);
@@ -73,7 +77,9 @@ export function CompareView({ left, right }: { left: CompareSide; right: Compare
     const d = drag.current;
     if (!d) return;
     if (d.kind === 'pan') {
-      setPicked(panBy(view, stage, FRAME, e.clientX - d.x, e.clientY - d.y));
+      const [dx, dy] = [e.clientX - d.x, e.clientY - d.y];
+      // Several moves can arrive before a render, so build on the queued view, not the drawn one.
+      setPicked((v) => panBy(resolve(v), stage, FRAME, dx, dy));
       drag.current = { ...d, x: e.clientX, y: e.clientY };
     } else {
       const rect = ref.current!.getBoundingClientRect();

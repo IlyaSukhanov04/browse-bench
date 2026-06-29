@@ -146,10 +146,10 @@ export function randomTargetSlot(count: number, seed: number): number {
   return Math.floor(count * (0.4 + seeded(seed ^ 0x5bd1e995)() * 0.35));
 }
 
-/** Same idea for shelves: any shelf, partway along it. */
-export function randomShelfSlot(perShelf: number, seed: number): number {
+/** Same idea for shelves: partway along one of the first `shelves`, so pass only those in view. */
+export function randomShelfSlot(perShelf: number, seed: number, shelves = SHELVES): number {
   const rng = seeded(seed ^ 0x2545f491);
-  return Math.floor(rng() * SHELVES) * perShelf + Math.floor(perShelf * (0.4 + rng() * 0.35));
+  return Math.floor(rng() * clamp(shelves, 1, SHELVES)) * perShelf + Math.floor(perShelf * (0.4 + rng() * 0.35));
 }
 
 /** Slots of the cards touching this one, for comparing it to what sits around it. */

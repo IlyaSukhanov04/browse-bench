@@ -53,7 +53,7 @@ export const START: RemixSettings = {
   feather: 3,
   despill: 0.8,
   backdrop: 'burst',
-  placement: { x: 0.3, y: 1, scale: 0.94, flip: false },
+  placement: { x: 0.3, y: 1, scale: 0.85, flip: false },
   harmonize: 0,
   shadow: 0.35,
   rim: 0,

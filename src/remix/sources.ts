@@ -43,12 +43,13 @@ let painted: NamedArt[] | null = null;
 export function subjectSamples(): NamedArt[] {
   painted ??= SUBJECTS.map(({ id, name, background, person }) => {
     const [canvas, ctx] = makeCanvas(1280, 720);
-    const light = ctx.createRadialGradient(560, 260, 80, 640, 360, 900);
+    const light = ctx.createRadialGradient(400, 260, 80, 640, 360, 900);
     light.addColorStop(0, tint(background, 0.08));
     light.addColorStop(1, tint(background, -0.16));
     ctx.fillStyle = light;
     ctx.fillRect(0, 0, 1280, 720);
-    ctx.translate(640, 724);
+    // Off to one side, where the default remix puts them, so the divider lines both up.
+    ctx.translate(384, 724);
     ctx.scale(6.6, 6.6);
     drawPerson(ctx, person);
     return { id, name, art: artwork(canvas) };

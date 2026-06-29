@@ -520,3 +520,34 @@
   cursor: pointer;
   user-select: none;
 }
+
+@media (max-width: 1020px) {
+  .inspector {
+    max-width: 420px;
+  }
+
+  .samples {
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .stage {
+    margin: 0 12px;
+  }
+
+  .stress {
+    grid-template-columns: 1fr auto;
+    gap: 10px 12px;
+    padding: 10px 12px;
+  }
+
+  .stress-controls {
+    grid-column: 1 / -1;
+    grid-template-columns: 124px 1fr;
+  }
+
+  .stress-score {
+    min-width: 84px;
+  }
+}

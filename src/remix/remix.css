@@ -276,3 +276,30 @@
 .export .segmented {
   background: var(--raised);
 }
+
+@media (max-width: 1020px) {
+  .source {
+    max-width: 420px;
+  }
+}
+
+@media (max-width: 560px) {
+  .compare,
+  .export {
+    padding-inline: 12px;
+  }
+
+  .side-pick span {
+    display: none;
+  }
+
+  .export .note {
+    order: 1;
+    flex-basis: 100%;
+    text-align: left;
+  }
+
+  .export .note:empty {
+    display: none;
+  }
+}

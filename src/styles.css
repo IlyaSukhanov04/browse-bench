@@ -382,3 +382,62 @@ select {
   gap: 10px;
   padding: 10px 16px;
 }
+
+/* Narrow screens: the stage first, then the panels as one long page. */
+@media (max-width: 1020px) {
+  .app {
+    display: block;
+    height: auto;
+  }
+
+  .topbar .tagline {
+    display: none;
+  }
+
+  .bench {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .centre {
+    order: -1;
+    height: calc(100dvh - 58px);
+    min-height: 620px;
+  }
+
+  .panel,
+  .panel:first-child,
+  .panel:last-child {
+    overflow: visible;
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+}
+
+@media (max-width: 560px) {
+  .topbar {
+    justify-content: space-between;
+    gap: 12px;
+    padding-inline: 12px;
+  }
+
+  .toolbar {
+    gap: 8px;
+    padding: 8px 12px;
+  }
+
+  .segmented span {
+    padding-inline: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .segmented span,
+  .button,
+  .file {
+    transition:
+      background-color 120ms,
+      border-color 120ms,
+      color 120ms;
+  }
+}

@@ -35,7 +35,7 @@ interface Props {
 
 export function FeedMode({ card, onCardChange }: Props) {
   const [surface, setSurface] = useState<Surface>('home');
-  const [device, setDevice] = useState<Device>('desktop');
+  const [device, setDevice] = useState<Device>(() => (innerWidth < 700 ? 'mobile' : 'desktop'));
   const [theme, setTheme] = useState<Theme>('dark');
   const [marked, setMarked] = useState(true);
 

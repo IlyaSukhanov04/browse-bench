@@ -24,7 +24,7 @@ export function ZoneOverlay({ zones, visible, labels }: Props) {
         return (
           rect && (
             <div key={i} className="zone" data-kind={zone.kind} style={rectStyle(rect)}>
-              {labels && zone.kind !== 'cropped' && rect.w > 0.25 && <span>{zone.label}</span>}
+              {labels && zone.kind !== 'cropped' && rect.w > 0.25 && rect.h > 0.15 && <span>{zone.label}</span>}
             </div>
           )
         );
