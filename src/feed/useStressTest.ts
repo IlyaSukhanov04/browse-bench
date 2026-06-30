@@ -93,6 +93,8 @@ export function useStressTest({ layout, scrollRef }: Input) {
     let frame = 0;
 
     const finish = (tapped: boolean) => {
+      // A tap and the end of the run can land together. Only the first one counts.
+      if (finishRef.current !== finish) return;
       cancelAnimationFrame(frame);
       finishRef.current = null;
       const tap = tapped ? (performance.now() - began) / 1000 : null;

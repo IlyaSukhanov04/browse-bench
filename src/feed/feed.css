@@ -427,7 +427,7 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 20px;
-  min-height: 96px;
+  min-height: 112px;
   padding: 12px 16px;
 }
 
@@ -457,7 +457,7 @@
 }
 
 .stress-status p {
-  min-height: 2.9em;
+  min-height: 4.6em;
   color: var(--ink-soft);
 }
 
